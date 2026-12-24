@@ -1,0 +1,14 @@
+# Bills generated at checkout (the sample bills are already tracked)
+/storage/bills/*.pdf
+
+# Local settings and secrets
+.env
+*.local.php
+
+# Archives, logs, editor and OS files
+*.zip
+*.log
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
