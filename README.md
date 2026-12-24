@@ -62,4 +62,4 @@ This is a learning project and is not ready to go online.
 
 ## Team
 
-Hit Savaliya, Nisarg Dobariya and Parth Lathiya
+Parth Lathiya
