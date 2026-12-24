@@ -1,6 +1,9 @@
+<?php
+require_once __DIR__ . '/../includes/auth.php';
+require_login('admin');
+?>
 <?php error_reporting(E_ALL^E_NOTICE);?>
 <?php 
-	Session_start();
 
 	$name = $_SESSION['name']; 
 

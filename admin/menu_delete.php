@@ -1,4 +1,8 @@
 <?php
+require_once __DIR__ . '/../includes/auth.php';
+require_login('admin');
+?>
+<?php
     $name = $_GET['name'];
     // $price = $_POST['price'];
     // $img=$_FILES['image']['name'];

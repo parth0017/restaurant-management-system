@@ -1,6 +1,8 @@
-
+<?php
+require_once __DIR__ . '/../includes/auth.php';
+require_login('admin');
+?>
 <?php 
-	Session_start();
 	error_reporting(0);
 	$name = $_SESSION['name']; 
 	$tno = $_SESSION['tid'];

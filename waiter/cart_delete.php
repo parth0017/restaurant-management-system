@@ -1,4 +1,8 @@
 <?php
+require_once __DIR__ . '/../includes/auth.php';
+require_login('waiter');
+?>
+<?php
     $order_id=$_GET['oid'];
     $tno= $_GET['tb_no'];
 

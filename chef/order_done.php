@@ -1,4 +1,8 @@
 <?php
+require_once __DIR__ . '/../includes/auth.php';
+require_login('chef');
+?>
+<?php
 include __DIR__ . '/../config/database.php';
 
 $oid=$_GET['oid'];

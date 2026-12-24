@@ -1,3 +1,11 @@
+<?php
+require_once __DIR__ . '/../includes/auth.php';
+start_session();
+if (empty($_SESSION['reset_ok']) || time() > $_SESSION['reset_ok']['expires']) {
+    header('Location: forgot_password.php');
+    exit;
+}
+?>
 
 
 <html>
@@ -119,7 +127,6 @@ button:hover {
             
                     <!-- Main container for all inputs -->
                     <div class="Container1">
-                    Name: <input type="text" name="admin" placeholder="Enter your name"></br></br>
 					New Password: <input type="password" name="npass" placeholder="Enter your new password">
 					<br><br>
 					Confirm Password: <input type="password" name="cpass" placeholder="Enter your new password">

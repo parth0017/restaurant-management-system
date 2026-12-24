@@ -1,3 +1,7 @@
+<?php
+require_once __DIR__ . '/../includes/auth.php';
+require_login('admin');
+?>
 <?php 
     $order_id=$_GET['oid'];
     $tno= $_GET['tb_no'];

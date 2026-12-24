@@ -1,5 +1,8 @@
 <?php
-     Session_start();
+require_once __DIR__ . '/../includes/auth.php';
+require_login('admin');
+?>
+<?php
     $tid=$_GET['tid'];
     $ttl=$_GET['total'];
     $tdate =$_GET['tdate'];

@@ -31,7 +31,7 @@ DROP TABLE IF EXISTS `admin`;
 CREATE TABLE IF NOT EXISTS `admin` (
   `aid` varchar(20) NOT NULL,
   `aname` varchar(50) NOT NULL,
-  `apassword` varchar(20) NOT NULL,
+  `apassword` varchar(255) NOT NULL,
   PRIMARY KEY (`aid`)
 ) ENGINE=InnoDB DEFAULT CHARSET=latin1;
 
@@ -40,7 +40,7 @@ CREATE TABLE IF NOT EXISTS `admin` (
 --
 
 INSERT INTO `admin` (`aid`, `aname`, `apassword`) VALUES
-('admin@example.com', 'Admin', 'Admin1234');
+('admin@example.com', 'Admin', '$2y$10$ZuX53zloA2AhdSFG0sDKu.d2BQiJWz9c5jFW9l5e7ygrlcuurmf/i');
 
 -- --------------------------------------------------------
 
@@ -104,7 +104,7 @@ CREATE TABLE IF NOT EXISTS `cart` (
 DROP TABLE IF EXISTS `chef`;
 CREATE TABLE IF NOT EXISTS `chef` (
   `chef_id` varchar(50) NOT NULL,
-  `chef_password` varchar(30) NOT NULL,
+  `chef_password` varchar(255) NOT NULL,
   `chef_name` varchar(30) NOT NULL,
   `chef_city` varchar(20) NOT NULL,
   `chef_cno` varchar(10) NOT NULL,
@@ -116,7 +116,7 @@ CREATE TABLE IF NOT EXISTS `chef` (
 --
 
 INSERT INTO `chef` (`chef_id`, `chef_password`, `chef_name`, `chef_city`, `chef_cno`) VALUES
-('chef@example.com', 'Chef1234', 'Demo Chef', 'Surat', '9000000001');
+('chef@example.com', '$2y$10$7xKl.TPGYpG1iJpn4jiXROiTBGjsHQyju9MS/ggvYNRbhQgzKKcca', 'Demo Chef', 'Surat', '9000000001');
 
 -- --------------------------------------------------------
 
@@ -213,7 +213,7 @@ INSERT INTO `tbl` (`table_no`, `capacity`) VALUES
 DROP TABLE IF EXISTS `waiter`;
 CREATE TABLE IF NOT EXISTS `waiter` (
   `wid` varchar(50) NOT NULL,
-  `wpassword` varchar(30) NOT NULL,
+  `wpassword` varchar(255) NOT NULL,
   `wname` varchar(30) NOT NULL,
   `wcity` varchar(20) NOT NULL,
   `w_con` varchar(10) NOT NULL,
@@ -225,8 +225,8 @@ CREATE TABLE IF NOT EXISTS `waiter` (
 --
 
 INSERT INTO `waiter` (`wid`, `wpassword`, `wname`, `wcity`, `w_con`) VALUES
-('waiter1@example.com', 'Waiter1234', 'Demo Waiter 1', 'Surat', '9000000002'),
-('waiter2@example.com', 'Waiter5678', 'Demo Waiter 2', 'Surat', '9000000003');
+('waiter1@example.com', '$2y$10$h7mHILgWElBb45bJg4IfSOLetfwsozHTs7v6cS8zT2b40cW8aYiJm', 'Demo Waiter 1', 'Surat', '9000000002'),
+('waiter2@example.com', '$2y$10$NzrFN8YDvjvEiHwpv0a1je.8bOAWpuqqN2/.e7CIy.HckrvN06uaS', 'Demo Waiter 2', 'Surat', '9000000003');
 COMMIT;
 
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;

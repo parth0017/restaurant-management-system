@@ -1,5 +1,8 @@
 <?php
-    session_start();
+require_once __DIR__ . '/../includes/auth.php';
+require_login('waiter');
+?>
+<?php
     $tno = $_SESSION['tb_no'];
 ?>
 <html>

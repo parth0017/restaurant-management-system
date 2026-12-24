@@ -1,10 +1,12 @@
+<?php
+require_once __DIR__ . '/../includes/auth.php';
+require_login('admin');
+?>
 <?php 
-	Session_start();
 
 	$name = $_SESSION['name']; 
 	$cname=$_GET['name'];
     $cid=$_GET['cid'];
-    $cpass=$_GET['cpass'];
     $ccity=$_GET['ccity'];
     $ccon=$_GET['ccon'];
 ?>
@@ -189,7 +191,7 @@ form{
 	color:white;
 }
 
-input[type=text]{
+input[type=text], input[type=password]{
 	font-size:25px;
 	padding-left:20px;
 	/* margin-left:50px; */
@@ -295,10 +297,10 @@ button{
 		</nav>
 		<section class="section-1">
 			<h1>Edit Chef</h1><br>
-	<form action="waiter_update.php" method="post" enctype="multipart/form-data" >
+	<form action="chef_update.php" method="post" enctype="multipart/form-data" >
 		<center>
     	Chef id : <input type="text" value="<?php echo $cid?>" name="cid" required><br><br>
-    	Chef  passsword :<input type="text" value="<?php echo $cpass?>" name="cpass" required><br><br>
+    	New password :<input type="password" placeholder="Leave blank to keep" name="cpass" autocomplete="new-password"><br><br>
 		Chef  name : <input type="text" value="<?php echo $cname?>" name="cname" required><br><br>
     	City :<input type="text" value="<?php echo $ccity?>" name="ccity" required><br><br>
 		Contact : <input type="text" value="<?php echo $ccon?>" name="ccon" required><br><br>

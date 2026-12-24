@@ -1,5 +1,8 @@
+<?php
+require_once __DIR__ . '/../includes/auth.php';
+require_login('chef');
+?>
 <?php 
-	Session_start();
 
 	$name = $_SESSION['cname']; 
 ?>
@@ -207,7 +210,7 @@
 					</a>
 				</li>
 				<li>
-					<a href="../auth/chef_login.html">
+					<a href="../auth/logout.php?role=chef">
 						<i class="fa fa-power-off" aria-hidden="true"></i>
 						<span>Logout</span>
 					</a>

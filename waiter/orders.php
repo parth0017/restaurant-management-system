@@ -1,5 +1,8 @@
+<?php
+require_once __DIR__ . '/../includes/auth.php';
+require_login('waiter');
+?>
 <?php 
-	Session_start();
 
 	$name = $_SESSION['wname']; 
 ?>
@@ -231,7 +234,7 @@
 					</a>
 				</li>
 				<li>
-					<a href="../auth/waiter_login.html">
+					<a href="../auth/logout.php?role=waiter">
 						<i class="fa fa-power-off" aria-hidden="true"></i>
 						<span>Logout</span>
 					</a>

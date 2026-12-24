@@ -1,4 +1,8 @@
 <?php
+require_once __DIR__ . '/../includes/auth.php';
+require_login('waiter');
+?>
+<?php
     $name = $_POST['name'];
     $qty = $_POST['quantity'];
     $oid= $_POST['oid'];

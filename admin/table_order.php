@@ -1,5 +1,8 @@
+<?php
+require_once __DIR__ . '/../includes/auth.php';
+require_login('admin');
+?>
 <?php 
-	session_start();
 
 	$name = $_SESSION['name']; 
 

@@ -1,10 +1,12 @@
+<?php
+require_once __DIR__ . '/../includes/auth.php';
+require_login('admin');
+?>
 <?php 
-	Session_start();
 
 	$name = $_SESSION['name']; 
 	$wname=$_GET['name'];
     $wid=$_GET['wid'];
-    $wpass=$_GET['wpass'];
     $wcity=$_GET['wcity'];
     $wcon=$_GET['wcon'];
 ?>
@@ -189,7 +191,7 @@ form{
 	color:white;
 }
 
-input[type=text]{
+input[type=text], input[type=password]{
 	font-size:25px;
 	padding-left:20px;
 	/* margin-left:50px; */
@@ -298,7 +300,7 @@ button{
 	<form action="waiter_update.php" method="post" enctype="multipart/form-data" >
 		<center>
     	Waiterid : <input type="text" value="<?php echo $wid?>" name="wid" required><br><br>
-    	Waiter passsword :<input type="text" value="<?php echo $wpass?>" name="wpass" required><br><br>
+    	New password :<input type="password" placeholder="Leave blank to keep" name="wpass" autocomplete="new-password"><br><br>
 		Waiter name : <input type="text" value="<?php echo $wname?>" name="wname" required><br><br>
     	City :<input type="text" value="<?php echo $wcity?>" name="wcity" required><br><br>
 		Contact : <input type="text" value="<?php echo $wcon?>" name="wcon" required><br><br>

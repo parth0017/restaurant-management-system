@@ -1,4 +1,8 @@
 <?php
+require_once __DIR__ . '/../includes/auth.php';
+require_login('admin');
+?>
+<?php
 
 $tbl_no = $_POST['tbl_no'];
 $cap = $_POST['cap'];

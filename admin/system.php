@@ -1,5 +1,8 @@
+<?php
+require_once __DIR__ . '/../includes/auth.php';
+require_login('admin');
+?>
 <?php 
-	Session_start();
 
 	$name = $_SESSION['name']; 
 
@@ -408,7 +411,6 @@ include __DIR__ . '/../config/database.php';
 	{
     while($row=mysqli_fetch_array($cmd)){
         $wid=$row['wid'];
-        $wpass=$row['wpassword'];
 		$wname=$row['wname'];
 		$wcity=$row['wcity'];
 		$wcon=$row['w_con'];
@@ -417,9 +419,6 @@ include __DIR__ . '/../config/database.php';
 	<div class="tables">
 		<div class="wid">
         	<h2><?php echo $wid?></h2>
-    	</div>
-		<div class="wpass">
-        	<h2><?php echo $wpass?></h2>
     	</div>
 		<div class="wname">
         	<h2><?php echo $wname?></h2>
@@ -431,7 +430,7 @@ include __DIR__ . '/../config/database.php';
         	<h2><?php echo $wcon?></h2>
     	</div>
 		<div class="edit_btn">
-		<a href="waiter_edit.php?name=<?php echo $wname?>&wid=<?php echo $wid?>&wpass=<?php echo $wpass?>&wcity=<?php echo $wcity?>&wcon=<?php echo $wcon?>">Edit</a>
+		<a href="waiter_edit.php?name=<?php echo $wname?>&wid=<?php echo $wid?>&wcity=<?php echo $wcity?>&wcon=<?php echo $wcon?>">Edit</a>
 		</div>
 		<div class="delete_btn">
 		<a href="waiter_delete.php?name=<?php echo $wname?>">Delete</a>
@@ -457,7 +456,6 @@ include __DIR__ . '/../config/database.php';
 	{
     while($row=mysqli_fetch_array($cmd)){
         $cid=$row['chef_id'];
-        $cpass=$row['chef_password'];
 		$cname=$row['chef_name'];
 		$ccity=$row['chef_city'];
 		$ccon=$row['chef_cno'];
@@ -466,9 +464,6 @@ include __DIR__ . '/../config/database.php';
 	<div class="tables">
 		<div class="chef_id">
         	<h2><?php echo $cid?></h2>
-    	</div>
-		<div class="chef_pass">
-        	<h2><?php echo $cpass?></h2>
     	</div>
 		<div class="chef_name">
         	<h2><?php echo $cname?></h2>
@@ -480,7 +475,7 @@ include __DIR__ . '/../config/database.php';
         	<h2><?php echo $ccon?></h2>
     	</div>
 		<div class="edit_btn">
-		<a href="chef_edit.php?name=<?php echo $cname?>&cid=<?php echo $cid?>&cpass=<?php echo $cpass?>&ccity=<?php echo $ccity?>&ccon=<?php echo $ccon?>">Edit</a>
+		<a href="chef_edit.php?name=<?php echo $cname?>&cid=<?php echo $cid?>&ccity=<?php echo $ccity?>&ccon=<?php echo $ccon?>">Edit</a>
 		</div>
 		<div class="delete_btn">
 		<a href="chef_delete.php?name=<?php echo $cname?>">Delete</a>

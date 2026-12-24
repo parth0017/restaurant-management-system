@@ -119,6 +119,7 @@ button:hover {
                     <div class="Container1">
                     Email:
                         <input type="email" placeholder="Enter Your Email" name="mail" required><br>
+                        <input type="hidden" name="role" value="<?php echo htmlspecialchars((string) ($_GET['role'] ?? 'admin')); ?>">
                         <button type="submit" name="submit">submit</button>
                     </div>
                  </div> 

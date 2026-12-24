@@ -1,5 +1,8 @@
+<?php
+require_once __DIR__ . '/../includes/auth.php';
+require_login('admin');
+?>
 <?php 
-	Session_start();
 
 	$name = $_SESSION['name']; 
 	date_default_timezone_set('Asia/Kolkata');

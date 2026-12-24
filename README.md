@@ -47,17 +47,23 @@ database/      Schema and demo data
 docs/          Project report and presentation
 ```
 
+## Logins and passwords
+
+- Every admin, waiter and chef page needs a login for that role.
+- Passwords are stored hashed. If your database was made before this change, run `php database/hash_passwords.php` once, or nobody will be able to log in.
+- Password reset emails a 6-digit code that lasts 10 minutes. PHP must be able to send email, which XAMPP and WAMP cannot do until you set up SMTP. Without it, an admin can still set waiter and chef passwords on the System page.
+
 ## Known issues
 
 This is a learning project and is not ready to go online.
 
-- Admin, waiter and chef pages open without logging in.
-- Passwords are stored and shown as plain text, and SQL queries use raw user input.
-- An admin password can be reset without a valid OTP.
-- Waiter login accepts any email with any waiter's password.
+- Many order, menu, table and billing queries still use raw user input (SQL injection risk). They now need a login.
+- Anyone who can open the site can register as a waiter or chef.
+- Menu photo uploads do not check the file type.
+- Forms have no CSRF protection, and login attempts are not limited.
 - After printing a bill, checkout keeps showing that table for the rest of the session.
 - Adding an item again changes its quantity on every table that ordered it.
-- Editing a chef does not save, and changing a menu item's photo does not upload the new file.
+- Changing a menu item's photo does not upload the new file.
 - Bill numbers use only the time (hour and minute), so they can repeat.
 
 ## Team

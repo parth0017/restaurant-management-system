@@ -1,30 +1,22 @@
 <?php
-		$name=$_POST['fname'];
-		$city=$_POST['city'];
-		$num=$_POST['mobile'];
-		$email=$_POST['email'];
-		$pass=$_POST['pwd'];
+require_once __DIR__ . '/../config/database.php';
 
-		echo $name." ".$city." ".$num." ".$email." ".$pass;
+$name  = $_POST['fname'] ?? '';
+$city  = $_POST['city'] ?? '';
+$num   = $_POST['mobile'] ?? '';
+$email = $_POST['email'] ?? '';
+$pass  = $_POST['pwd'] ?? '';
 
-		include __DIR__ . '/../config/database.php';
-		if($db)
-			echo "Database selected successfully ";
-			//echo "----";
-		else
-			echo "Database not selected";
+if ($email === '' || $pass === '') {
+    exit('Email and password are required');
+}
 
-		$qry="insert into chef values ('$email','$pass','$name','$city','$num');";
-	   	$cmd=mysqli_query($con,$qry);
-		if($cmd)
-		{
-			header("location:chef_login.html");	
-			//echo "Record insert successfully";
+$hash = password_hash($pass, PASSWORD_DEFAULT);
+$stmt = mysqli_prepare($con, 'INSERT INTO chef (chef_id, chef_password, chef_name, chef_city, chef_cno) VALUES (?, ?, ?, ?, ?)');
+mysqli_stmt_bind_param($stmt, 'sssss', $email, $hash, $name, $city, $num);
 
-		}
-		else
-		{
-			echo "Record not inserted";
-		}
-	
-?>
+if (mysqli_stmt_execute($stmt)) {
+    header('Location: chef_login.html');
+} else {
+    echo 'Record not inserted';
+}

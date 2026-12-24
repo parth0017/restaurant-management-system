@@ -1,27 +1,27 @@
 <?php
+require_once __DIR__ . '/../includes/auth.php';
+require_login('admin');
+require_once __DIR__ . '/../config/database.php';
 
-$wname=$_POST['wname'];
-$wid=$_POST['wid'];
-$ewid=$_POST['ewid'];
-$wpass=$_POST['wpass'];
-$wcity=$_POST['wcity'];
-$wcon=$_POST['wcon'];
+$id    = $_POST['wid'] ?? '';
+$oldId = $_POST['ewid'] ?? '';
+$name  = $_POST['wname'] ?? '';
+$city  = $_POST['wcity'] ?? '';
+$phone = $_POST['wcon'] ?? '';
+$pass  = $_POST['wpass'] ?? '';
 
-include __DIR__ . '/../config/database.php';
-    // if($db)
-    //     echo "Database selected successfully";
-    // else
-    //     echo "Database not selected";
+if ($pass === '') {
+    // Blank means keep the current password.
+    $stmt = mysqli_prepare($con, 'UPDATE waiter SET wid = ?, wname = ?, wcity = ?, w_con = ? WHERE wid = ?');
+    mysqli_stmt_bind_param($stmt, 'sssss', $id, $name, $city, $phone, $oldId);
+} else {
+    $hash = password_hash($pass, PASSWORD_DEFAULT);
+    $stmt = mysqli_prepare($con, 'UPDATE waiter SET wid = ?, wpassword = ?, wname = ?, wcity = ?, w_con = ? WHERE wid = ?');
+    mysqli_stmt_bind_param($stmt, 'ssssss', $id, $hash, $name, $city, $phone, $oldId);
+}
 
-        $qry="update waiter set wid='$wid',wpassword='$wpass', wname='$wname', wcity='$wcity',w_con='$wcon' where wid='$ewid'";
-           $cmd=mysqli_query($con, $qry);
-        if($cmd)
-        {
-            header("location:system.php");
-        }
-        else
-        {
-            echo "Record not inserted"; 
-        }
-
-?>
+if (mysqli_stmt_execute($stmt)) {
+    header('Location: system.php');
+} else {
+    echo 'Record not updated';
+}

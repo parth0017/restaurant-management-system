@@ -1,5 +1,8 @@
+<?php
+require_once __DIR__ . '/../includes/auth.php';
+require_login('admin');
+?>
 <?php 
-	Session_start();
 
 	$name = $_SESSION['name']; 
 ?>
@@ -316,7 +319,7 @@ input[type="submit"] {
 							<div class="date"><?php echo $date?></div>
 							<div class="ttl"><?php echo $ttl?></div>
 							<div class="tid"><?php echo $tid?></div>
-							<?php $show_bill = "../storage/bills/".$bill; ?>
+							<?php $show_bill = "bill_view.php?bill=".$bill; ?>
 							<div class="bill"><a href="<?php echo $show_bill;?>"><i class="fa fa-eye"></i></a></div>
 						</div>
 <?php

@@ -1,30 +1,22 @@
 <?php
-		$name=$_POST['fname'];
-		$city=$_POST['city'];
-		$num=$_POST['mobile'];
-		$email=$_POST['email'];
-		$pass=$_POST['pwd'];
+require_once __DIR__ . '/../config/database.php';
 
-		echo $name." ".$city." ".$num." ".$email." ".$pass;
+$name  = $_POST['fname'] ?? '';
+$city  = $_POST['city'] ?? '';
+$num   = $_POST['mobile'] ?? '';
+$email = $_POST['email'] ?? '';
+$pass  = $_POST['pwd'] ?? '';
 
-		include __DIR__ . '/../config/database.php';
-		if($db)
-			echo "Database selected successfully ";
-			//echo "----";
-		else
-			echo "Database not selected";
+if ($email === '' || $pass === '') {
+    exit('Email and password are required');
+}
 
-		$qry="insert into waiter values ('$email','$pass','$name','$city','$num')";
-	   	$cmd=mysqli_query($con,$qry);
-		if($cmd)
-		{
-			header("location:waiter_login.html");	
-			//echo "Record insert successfully";
-            echo "hii";
-		}
-		else
-		{
-			echo "Record not inserted";
-		}
-	    
-?>
+$hash = password_hash($pass, PASSWORD_DEFAULT);
+$stmt = mysqli_prepare($con, 'INSERT INTO waiter (wid, wpassword, wname, wcity, w_con) VALUES (?, ?, ?, ?, ?)');
+mysqli_stmt_bind_param($stmt, 'sssss', $email, $hash, $name, $city, $num);
+
+if (mysqli_stmt_execute($stmt)) {
+    header('Location: waiter_login.html');
+} else {
+    echo 'Record not inserted';
+}

@@ -1,4 +1,8 @@
 <?php
+require_once __DIR__ . '/../includes/auth.php';
+require_login('admin');
+?>
+<?php
     $sm = $_POST['dropdown'];
     $tid = $_POST['tid'];
     $Bid = $_POST['bid'];

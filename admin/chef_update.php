@@ -1,27 +1,27 @@
 <?php
+require_once __DIR__ . '/../includes/auth.php';
+require_login('admin');
+require_once __DIR__ . '/../config/database.php';
 
-$wname=$_POST['wname'];
-$cid=$_POST['cid'];
-$ecid=$_POST['ecid'];
-$cpass=$_POST['cpass'];
-$ccity=$_POST['ccity'];
-$ccon=$_POST['ccon'];
+$id    = $_POST['cid'] ?? '';
+$oldId = $_POST['ecid'] ?? '';
+$name  = $_POST['cname'] ?? '';
+$city  = $_POST['ccity'] ?? '';
+$phone = $_POST['ccon'] ?? '';
+$pass  = $_POST['cpass'] ?? '';
 
-include __DIR__ . '/../config/database.php';
-    // if($db)
-    //     echo "Database selected successfully";
-    // else
-    //     echo "Database not selected";
+if ($pass === '') {
+    // Blank means keep the current password.
+    $stmt = mysqli_prepare($con, 'UPDATE chef SET chef_id = ?, chef_name = ?, chef_city = ?, chef_cno = ? WHERE chef_id = ?');
+    mysqli_stmt_bind_param($stmt, 'sssss', $id, $name, $city, $phone, $oldId);
+} else {
+    $hash = password_hash($pass, PASSWORD_DEFAULT);
+    $stmt = mysqli_prepare($con, 'UPDATE chef SET chef_id = ?, chef_password = ?, chef_name = ?, chef_city = ?, chef_cno = ? WHERE chef_id = ?');
+    mysqli_stmt_bind_param($stmt, 'ssssss', $id, $hash, $name, $city, $phone, $oldId);
+}
 
-        $qry="update waiter set chef_id='$cid',chef_password='$cpass', chef_name='$cname', chef_city='$ccity',chef_cno='$ccon' where chef_id='$ecid'";
-           $cmd=mysqli_query($con, $qry);
-        if($cmd)
-        {
-            header("location:system.php");
-        }
-        else
-        {
-            echo "Record not inserted"; 
-        }
-
-?>
+if (mysqli_stmt_execute($stmt)) {
+    header('Location: system.php');
+} else {
+    echo 'Record not updated';
+}
