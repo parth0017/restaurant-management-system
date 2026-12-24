@@ -1,12 +1,12 @@
-# Restaurant Management System
+# ServeSuite
 
-A PHP and MySQL web app for running a restaurant's tables, orders, kitchen and billing. It has separate logins for admin, waiter and chef.
+A restaurant management system in PHP and MySQL. Waiters take orders, the kitchen sees them straight away, and the admin takes payment and prints the bill. It works on computers, tablets and phones.
 
-## Features
+## What each person can do
 
-- **Admin:** daily dashboard, orders by table, menu, tables and staff, checkout with PDF bills, bill history by date
-- **Waiter:** pick a table, then add, edit or remove items
-- **Chef:** live list of pending items, marked done when ready
+- **Waiter:** pick a table, tap dishes to add them, see what is ready to serve
+- **Chef:** one ticket for each table, dishes marked done when ready
+- **Admin:** all of the waiter's screens, plus checkout, bills, menu, tables, staff and a dashboard
 
 ## Run it locally
 
@@ -16,9 +16,9 @@ You need PHP 7.4 or newer with `mysqli`, and MySQL or MariaDB. XAMPP or WAMP inc
 2. In phpMyAdmin, create a database called `restaurant` and import `database/restaurant.sql`. The import replaces any existing tables with the same names.
 3. Open `http://localhost/restaurant-management-system/`.
 
-The defaults are host `localhost`, user `root` and no password. To change them, set the `DB_HOST`, `DB_USER`, `DB_PASS` and `DB_NAME` environment variables, which `config/database.php` reads.
+**Already have a database from an earlier version?** Do not import. Back it up, then run `php database/upgrade.php` from this folder. It keeps your data and hashes old passwords.
 
-PHP needs write access to `storage/bills` and `uploads/menu`. Keep `output_buffering` on in `php.ini` (the XAMPP and WAMP default), because some pages print text before redirecting.
+Database settings default to host `localhost`, user `root` and no password. Change them with the `DB_HOST`, `DB_USER`, `DB_PASS` and `DB_NAME` environment variables. PHP needs write access to `storage/bills` and `uploads/menu`.
 
 ### Demo logins
 
@@ -31,40 +31,42 @@ PHP needs write access to `storage/bills` and `uploads/menu`. Keep `output_buffe
 ## Structure
 
 ```
-index.html     Admin login (start page)
-home.html      Landing page
-admin/         Admin pages and actions
-waiter/        Waiter pages and actions
-chef/          Kitchen pages and actions
-auth/          Login, registration, logout, password reset
-config/        Database connection
-includes/      Shared page head
-assets/        CSS, JavaScript and images
-uploads/menu/  Menu item photos
-storage/bills/ Generated PDF bills
-lib/fpdf/      FPDF library, used for bills
-database/      Schema and demo data
-docs/          Project report and presentation
+index.php        Sends you to the login page or your start page
+home.php         Landing page
+auth/            Login, staff registration, logout, password reset
+orders/          Table plan, ordering, checkout (admin and waiter)
+chef/            Kitchen tickets
+admin/
+  dashboard.php  Today at a glance
+  bills/         Bill history and PDFs
+  menu/          Dishes, prices and photos
+  tables/        Tables and seats
+  staff/         Waiters and chefs
+includes/        Shared header, sidebar, login checks, helpers, bill maker
+config/          Restaurant name and address, database connection
+assets/          One stylesheet, one script, font and logo
+database/        Tables with demo data, and the upgrade script
+storage/bills/   PDF bills
+uploads/menu/    Food photos
+lib/fpdf/        FPDF library
+docs/            Project report and presentation
 ```
 
-## Logins and passwords
+Files starting with `_` are parts of a page, not pages you open.
 
-- Every admin, waiter and chef page needs a login for that role.
-- Passwords are stored hashed. If your database was made before this change, run `php database/hash_passwords.php` once, or nobody will be able to log in.
-- Password reset emails a 6-digit code that lasts 10 minutes. PHP must be able to send email, which XAMPP and WAMP cannot do until you set up SMTP. Without it, an admin can still set waiter and chef passwords on the System page.
+**Common changes:** the name and address are in `config/app.php`, the colours are at the top of `assets/css/app.css`, and the side menu is in `includes/sidebar.php`.
 
-## Known issues
+## Good to know
 
-This is a learning project and is not ready to go online.
+- New staff who register need an admin to approve them on the Staff page.
+- Password reset emails a 6-digit code. XAMPP and WAMP cannot send email until you set up SMTP. Without it, an admin can set waiter and chef passwords on the Staff page.
+- Items in the Drinks category skip the kitchen.
 
-- Many order, menu, table and billing queries still use raw user input (SQL injection risk). They now need a login.
-- Anyone who can open the site can register as a waiter or chef.
-- Menu photo uploads do not check the file type.
-- Forms have no CSRF protection, and login attempts are not limited.
-- After printing a bill, checkout keeps showing that table for the rest of the session.
-- Adding an item again changes its quantity on every table that ordered it.
-- Changing a menu item's photo does not upload the new file.
-- Bill numbers use only the time (hour and minute), so they can repeat.
+## Known limits
+
+- Login attempts are not limited, so add that before putting it online, and use HTTPS.
+- Bills do not include tax.
+- The report and presentation in `docs/` show the earlier design.
 
 ## Team
 
