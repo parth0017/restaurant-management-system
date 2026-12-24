@@ -1,59 +1,84 @@
 <?php
-// Login helpers shared by the auth, admin, waiter and chef pages.
-
+// Accounts and login checks. Each role has its own table in the database.
 const ACCOUNTS = [
-    'admin'  => ['table' => 'admin',  'id' => 'aid',     'password' => 'apassword',     'name' => 'aname',     'session' => 'name',  'home' => '../admin/dashboard.php',  'login' => '../index.html'],
-    'waiter' => ['table' => 'waiter', 'id' => 'wid',     'password' => 'wpassword',     'name' => 'wname',     'session' => 'wname', 'home' => '../waiter/dashboard.php', 'login' => '../auth/waiter_login.html'],
-    'chef'   => ['table' => 'chef',   'id' => 'chef_id', 'password' => 'chef_password', 'name' => 'chef_name', 'session' => 'cname', 'home' => '../chef/dashboard.php',   'login' => '../auth/chef_login.html'],
+    'admin'  => ['table' => 'admin',  'id' => 'aid',     'password' => 'apassword',     'name' => 'aname',     'home' => 'admin/dashboard.php', 'label' => 'Admin'],
+    'waiter' => ['table' => 'waiter', 'id' => 'wid',     'password' => 'wpassword',     'name' => 'wname',     'home' => 'orders/index.php',    'label' => 'Waiter', 'city' => 'wcity',     'phone' => 'w_con'],
+    'chef'   => ['table' => 'chef',   'id' => 'chef_id', 'password' => 'chef_password', 'name' => 'chef_name', 'home' => 'chef/dashboard.php',  'label' => 'Chef',   'city' => 'chef_city', 'phone' => 'chef_cno'],
 ];
+const STAFF_ROLES = ['waiter', 'chef'];
 
-function start_session(): void
-{
-    if (session_status() === PHP_SESSION_NONE) {
-        session_set_cookie_params(['httponly' => true, 'samesite' => 'Lax']);
-        session_start();
-    }
-}
-
-// Sends anyone who is not logged in with this role to its login page.
-function require_login(string $role): void
-{
-    start_session();
-    if (empty($_SESSION['logged_in'][$role])) {
-        header('Location: ' . ACCOUNTS[$role]['login']);
-        exit;
-    }
-}
-
-function find_account(mysqli $con, string $role, string $email): ?array
+function find_account(string $role, string $email): ?array
 {
     $a = ACCOUNTS[$role];
-    $stmt = mysqli_prepare($con, "SELECT {$a['id']} AS id, {$a['password']} AS password, {$a['name']} AS name FROM {$a['table']} WHERE {$a['id']} = ?");
-    if (!$stmt) {
-        return null;
-    }
-    mysqli_stmt_bind_param($stmt, 's', $email);
-    mysqli_stmt_execute($stmt);
-    return mysqli_fetch_assoc(mysqli_stmt_get_result($stmt)) ?: null;
+    $active = in_array($role, STAFF_ROLES, true) ? 'active' : '1';
+    return db_one("SELECT {$a['id']} AS id, {$a['name']} AS name, {$a['password']} AS password, $active AS active
+        FROM {$a['table']} WHERE {$a['id']} = ?", [$email]);
 }
 
-function log_in(mysqli $con, string $role, string $email, string $password): void
+// The logged-in person, or null. Checked each time, so removed staff lose access at once.
+function current_user(): ?array
 {
-    start_session();
-    $account = find_account($con, $role, $email);
-    if (!$account || !password_verify($password, $account['password'])) {
-        echo 'Please enter correct email or password';
-        return;
+    static $user = false;
+    if ($user === false) {
+        $user = null;
+        $login = $_SESSION['user'] ?? null;
+        if ($login) {
+            $account = find_account($login['role'], $login['id']);
+            if ($account && $account['active']) {
+                $user = ['role' => $login['role'], 'id' => $account['id'], 'name' => $account['name']];
+            }
+        }
     }
+    return $user;
+}
+
+// Only lets the given roles continue.
+function require_role(string ...$roles): array
+{
+    $user = current_user();
+    if (!$user) {
+        redirect('auth/login.php');
+    }
+    if (!in_array($user['role'], $roles, true)) {
+        redirect(ACCOUNTS[$user['role']]['home']);
+    }
+    return $user;
+}
+
+function start_login(string $role, string $id): void
+{
     session_regenerate_id(true);
-    $_SESSION['logged_in'][$role] = true;
-    $_SESSION[ACCOUNTS[$role]['session']] = $account['name'];
-    header('Location: ' . ACCOUNTS[$role]['home']);
+    unset($_SESSION['choose'], $_SESSION['reset'], $_SESSION['reset_ok']);
+    $_SESSION['user'] = ['role' => $role, 'id' => $id];
+    redirect(ACCOUNTS[$role]['home']);
 }
 
-// Same rule as the password box on the admin login page.
-function is_strong_password(string $password): bool
+function set_password(string $role, string $id, string $password): void
 {
-    return strlen($password) >= 8 && preg_match('/[a-z]/', $password)
-        && preg_match('/[A-Z]/', $password) && preg_match('/\d/', $password);
+    $a = ACCOUNTS[$role];
+    db_run("UPDATE {$a['table']} SET {$a['password']} = ? WHERE {$a['id']} = ?", [password_hash($password, PASSWORD_DEFAULT), $id]);
+}
+
+function add_staff(string $role, array $person, string $password, bool $active): void
+{
+    $a = ACCOUNTS[$role];
+    db_run("INSERT INTO {$a['table']} ({$a['id']}, {$a['password']}, {$a['name']}, {$a['city']}, {$a['phone']}, active) VALUES (?, ?, ?, ?, ?, ?)",
+        [$person['email'], password_hash($password, PASSWORD_DEFAULT), $person['name'], $person['city'], $person['phone'], (int) $active]);
+}
+
+// Reads and checks the staff details from a form. Returns [details, error].
+function staff_input(): array
+{
+    $person = ['name' => input('name'), 'email' => input('email'), 'city' => input('city'), 'phone' => input('phone')];
+    $error = '';
+    if ($person['name'] === '' || strlen($person['name']) > 30) {
+        $error = 'Enter a name of up to 30 characters.';
+    } elseif (!filter_var($person['email'], FILTER_VALIDATE_EMAIL) || strlen($person['email']) > 50) {
+        $error = 'Enter a valid email address.';
+    } elseif (strlen($person['city']) > 20) {
+        $error = 'The city can have up to 20 characters.';
+    } elseif (!preg_match('/^\d{10}$/', $person['phone'])) {
+        $error = 'Enter a 10-digit mobile number.';
+    }
+    return [$person, $error];
 }

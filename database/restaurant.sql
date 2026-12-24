@@ -108,6 +108,7 @@ CREATE TABLE IF NOT EXISTS `chef` (
   `chef_name` varchar(30) NOT NULL,
   `chef_city` varchar(20) NOT NULL,
   `chef_cno` varchar(10) NOT NULL,
+  `active` tinyint(1) NOT NULL DEFAULT 1,
   PRIMARY KEY (`chef_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=latin1;
 
@@ -217,6 +218,7 @@ CREATE TABLE IF NOT EXISTS `waiter` (
   `wname` varchar(30) NOT NULL,
   `wcity` varchar(20) NOT NULL,
   `w_con` varchar(10) NOT NULL,
+  `active` tinyint(1) NOT NULL DEFAULT 1,
   PRIMARY KEY (`wid`)
 ) ENGINE=InnoDB DEFAULT CHARSET=latin1;
 

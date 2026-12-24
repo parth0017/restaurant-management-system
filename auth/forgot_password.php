@@ -1,133 +1,36 @@
-<html>
-<head>
-    <!-- <style>
-        *{
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-}
-body{
-  background-image: url("../assets/images/login-background.jpg");
-  background-attachment: fixed;
-  background-size: cover;
-  background-repeat: no-repeat;
-  font-family:sans-serif;
-}
-.p_name img{
-width: 80px;
-height: 80px;
-margin-left: 500px;
-margin-right: 25px;
-float: left;
-}
-.p_name{
-display: inline;
-}
-.p_name h1{
-  margin-top: 60px;
-  font-size: 50px;
-  font-family:cursive;
-  margin-left: 10px;
-  /* text-align: center; */
-  color: rgb(255, 136, 0);
-}
-button{
-    background-color: red;
-  color: white;
-  padding: 14px 20px;
-  border-radius: 5px;
-  margin: 7px 0;
-  width: 50%;
-  font-size: 18px;
-  opacity: 100%;
-}
-input[type=text]{
-  background-color:white ;
-  color: black;
-  padding: 14px 20px;
-  border-radius: 5px;
-  margin: 7px 0;
-  width: 100%;
-  font-size: 18px;
-  opacity: 100%;   
-}
+<?php
+require __DIR__ . '/../includes/bootstrap.php';
 
-
-
-form{
-  width:30rem;
-  /* margin: 110px 500px; */
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  color:white;
-  border-radius: 22px;
-  /* border: 1px solid rgba(255, 255, 255, 0.125); */
-  width: 100vw;
-  height: 80vh;
-  margin: 0;
-  padding: 0;
+if (is_post()) {
+    check_csrf();
+    unset($_SESSION['reset'], $_SESSION['reset_ok']);
+    $roles = [];
+    foreach (array_keys(ACCOUNTS) as $role) {
+        $account = find_account($role, input('email'));
+        if ($account) {
+            $roles[$role] = $account['id'];
+        }
+    }
+    // The next page looks the same whether or not the account exists.
+    if ($roles) {
+        $code = (string) random_int(100000, 999999);
+        $_SESSION['reset'] = ['roles' => $roles, 'code' => password_hash($code, PASSWORD_DEFAULT), 'expires' => time() + 600, 'tries' => 0];
+        if (!mail(current($roles), APP_NAME . ' password code', "Your code is $code. It expires in 10 minutes.")) {
+            error_log('Password reset email could not be sent. Check the mail settings in php.ini.');
+        }
+    }
+    redirect('auth/verify_code.php');
 }
-
-
-button:hover {
-  opacity: 0.6;
-  background-color: red;
-  cursor: pointer;
-}
-
-.heading{
-  font-family: cursive;
-  text-align: center;
-  color: greenyellow;
-  font-size: 1.5rem;
-  margin-top: 20px;
-}
-
-.Container1{
-  padding: 16px;
-  text-align: center;
-}
-
-
-
-.fade{
-  background-color: rgba(54, 63, 63, 0.7);
-  height: auto;
-  width: 480px;
-  border-radius: 20px;
-}  
-    </style> -->
-</head>
-<body>
-<div class="main">
-        <div class="main_image">
-            <div class="p_name">
-                <img src="../assets/images/logo.png"></img>
-                    <h1>Yp's Restroo</h1>
-            </div>
-            <center>
-            
-                <form action="send_otp.php" method="post">
-                  <div class="fade">
-                     
-                    <div class="heading">
-                        <h3>Forgot Password</h3>
-                    </div>
-            
-                    <!-- Main container for all inputs -->
-                    <div class="Container1">
-                    Email:
-                        <input type="email" placeholder="Enter Your Email" name="mail" required><br>
-                        <input type="hidden" name="role" value="<?php echo htmlspecialchars((string) ($_GET['role'] ?? 'admin')); ?>">
-                        <button type="submit" name="submit">submit</button>
-                    </div>
-                 </div> 
-                </form>
-            
-            </center>
-        </div>
-</div> 
-
-</body>
-</html>
+$title = 'Forgot password';
+require ROOT . '/includes/header.php';
+?>
+<div class="auth">
+    <?php require ROOT . '/includes/auth_card.php'; ?>
+    <form method="post">
+        <?= csrf_field() ?>
+        <label>Email<input type="email" name="email" autocomplete="username" required autofocus><small>We will email you a 6-digit code.</small></label>
+        <button class="btn primary">Email me a code</button>
+    </form>
+    <p class="auth-links"><a href="login.php">Back to log in</a></p>
+</div>
+<?php require ROOT . '/includes/footer.php';
